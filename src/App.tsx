@@ -42,9 +42,8 @@ export default function App() {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
-
     function onPointerMove(e: PointerEvent) {
+      if (!el) return;
       const r = el.getBoundingClientRect();
       const cx = Math.round(e.clientX - r.left);
       const cy = Math.round(e.clientY - r.top);
@@ -66,23 +65,20 @@ export default function App() {
         setPieces((prev) =>
           prev.map((p) => {
             if (p.id !== dragRef.current.id) return p;
-            const newX = clamp(
-              cx - dragRef.current.ox,
-              0,
-              el.clientWidth - p.width
-            );
-            const newY = clamp(
-              cy - dragRef.current.oy,
-              0,
-              el.clientHeight - p.height
-            );
-            return { ...p, x: newX, y: newY };
+            const el = containerRef.current!;
+            return {
+              ...p,
+              x: clamp(cx - dragRef.current.ox, 0, el.clientWidth - p.width),
+              y: clamp(cy - dragRef.current.oy, 0, el.clientHeight - p.height),
+            };
           })
         );
       }
     }
 
     function onPointerUp(e: PointerEvent) {
+      if (!el) return;
+
       if (drawRef.current.active) {
         const r = el.getBoundingClientRect();
         const ex = Math.round(e.clientX - r.left);
@@ -140,7 +136,10 @@ export default function App() {
     if (e.button && e.button !== 0) return;
     if (e.target !== containerRef.current) return;
 
-    const r = containerRef.current!.getBoundingClientRect();
+    const el = containerRef.current;
+    if (!el) return;
+
+    const r = el.getBoundingClientRect();
     const x = Math.round(e.clientX - r.left);
     const y = Math.round(e.clientY - r.top);
     drawRef.current.active = true;
@@ -157,7 +156,10 @@ export default function App() {
     e.stopPropagation();
     if (e.button && e.button !== 0) return;
 
-    const r = containerRef.current!.getBoundingClientRect();
+    const el = containerRef.current;
+    if (!el) return;
+
+    const r = el.getBoundingClientRect();
     const cx = Math.round(e.clientX - r.left);
     const cy = Math.round(e.clientY - r.top);
     const p = pieces.find((x) => x.id === id);
@@ -172,6 +174,9 @@ export default function App() {
     dragRef.current.moved = false;
 
     function onMove(ev: PointerEvent) {
+      if (!containerRef.current) return;
+      const r = containerRef.current.getBoundingClientRect();
+
       const mx = Math.round(ev.clientX - r.left);
       const my = Math.round(ev.clientY - r.top);
       if (!dragRef.current.active) {
@@ -183,21 +188,14 @@ export default function App() {
         }
       }
       if (dragRef.current.active) {
+        const el = containerRef.current!;
         setPieces((prev) =>
           prev.map((pp) => {
             if (pp.id !== dragRef.current.id) return pp;
             return {
               ...pp,
-              x: clamp(
-                mx - dragRef.current.ox,
-                0,
-                containerRef.current!.clientWidth - pp.width
-              ),
-              y: clamp(
-                my - dragRef.current.oy,
-                0,
-                containerRef.current!.clientHeight - pp.height
-              ),
+              x: clamp(mx - dragRef.current.ox, 0, el.clientWidth - pp.width),
+              y: clamp(my - dragRef.current.oy, 0, el.clientHeight - pp.height),
             };
           })
         );
@@ -207,6 +205,9 @@ export default function App() {
     function onUp(ev: PointerEvent) {
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      if (!containerRef.current) return;
+      const r = containerRef.current.getBoundingClientRect();
+
       const ex = Math.round(ev.clientX - r.left);
       const ey = Math.round(ev.clientY - r.top);
       const dx = Math.abs(ex - dragRef.current.startX!);

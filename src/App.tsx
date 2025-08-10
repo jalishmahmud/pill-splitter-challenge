@@ -106,6 +106,7 @@ export default function App() {
               width: Math.min(w, el.clientWidth),
               height: Math.min(h, el.clientHeight),
               color: randColor(),
+              radii: { tl: RADIUS, tr: RADIUS, bl: RADIUS, br: RADIUS },
             },
           ]);
         }
@@ -222,6 +223,33 @@ export default function App() {
     window.addEventListener("pointerup", onUp);
   }
 
+  function getRadiiForPart(
+    partPos: { x: number; y: number; width: number; height: number },
+    original: Piece
+  ): Radii {
+    const r = original.radii || {
+      tl: RADIUS,
+      tr: RADIUS,
+      bl: RADIUS,
+      br: RADIUS,
+    };
+
+    const l = original.x,
+      t = original.y,
+      rght = original.x + original.width,
+      b = original.y + original.height;
+
+    return {
+      tl: partPos.x === l && partPos.y === t ? r.tl : 0,
+      tr: partPos.x + partPos.width === rght && partPos.y === t ? r.tr : 0,
+      bl: partPos.x === l && partPos.y + partPos.height === b ? r.bl : 0,
+      br:
+        partPos.x + partPos.width === rght && partPos.y + partPos.height === b
+          ? r.br
+          : 0,
+    };
+  }
+
   function handleSplit(splitX: number, splitY: number) {
     const { w: cw, h: ch } = containerSize();
     setPieces((prev) => {
@@ -257,28 +285,40 @@ export default function App() {
               y: t,
               width: leftW,
               height: topH,
-              radii: { tl: RADIUS, tr: 0, bl: 0, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: t, width: leftW, height: topH },
+                p
+              ),
             });
             pushPiece({
               x: splitX,
               y: t,
               width: rightW,
               height: topH,
-              radii: { tl: 0, tr: RADIUS, bl: 0, br: 0 },
+              radii: getRadiiForPart(
+                { x: splitX, y: t, width: rightW, height: topH },
+                p
+              ),
             });
             pushPiece({
               x: l,
               y: splitY,
               width: leftW,
               height: bottomH,
-              radii: { tl: 0, tr: 0, bl: RADIUS, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: splitY, width: leftW, height: bottomH },
+                p
+              ),
             });
             pushPiece({
               x: splitX,
               y: splitY,
               width: rightW,
               height: bottomH,
-              radii: { tl: 0, tr: 0, bl: 0, br: RADIUS },
+              radii: getRadiiForPart(
+                { x: splitX, y: splitY, width: rightW, height: bottomH },
+                p
+              ),
             });
             return;
           }
@@ -288,14 +328,20 @@ export default function App() {
               y: t,
               width: leftW,
               height: p.height,
-              radii: { tl: RADIUS, tr: 0, bl: RADIUS, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: t, width: leftW, height: p.height },
+                p
+              ),
             });
             pushPiece({
               x: splitX,
               y: t,
               width: rightW,
               height: p.height,
-              radii: { tl: 0, tr: RADIUS, bl: 0, br: RADIUS },
+              radii: getRadiiForPart(
+                { x: splitX, y: t, width: rightW, height: p.height },
+                p
+              ),
             });
             return;
           }
@@ -305,14 +351,20 @@ export default function App() {
               y: t,
               width: p.width,
               height: topH,
-              radii: { tl: RADIUS, tr: RADIUS, bl: 0, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: t, width: p.width, height: topH },
+                p
+              ),
             });
             pushPiece({
               x: l,
               y: splitY,
               width: p.width,
               height: bottomH,
-              radii: { tl: 0, tr: 0, bl: RADIUS, br: RADIUS },
+              radii: getRadiiForPart(
+                { x: l, y: splitY, width: p.width, height: bottomH },
+                p
+              ),
             });
             return;
           }
@@ -328,14 +380,20 @@ export default function App() {
               y: t,
               width: leftW,
               height: p.height,
-              radii: { tl: RADIUS, tr: 0, bl: RADIUS, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: t, width: leftW, height: p.height },
+                p
+              ),
             });
             pushPiece({
               x: splitX,
               y: t,
               width: rightW,
               height: p.height,
-              radii: { tl: 0, tr: RADIUS, bl: 0, br: RADIUS },
+              radii: getRadiiForPart(
+                { x: splitX, y: t, width: rightW, height: p.height },
+                p
+              ),
             });
             return;
           }
@@ -351,14 +409,20 @@ export default function App() {
               y: t,
               width: p.width,
               height: topH,
-              radii: { tl: RADIUS, tr: RADIUS, bl: 0, br: 0 },
+              radii: getRadiiForPart(
+                { x: l, y: t, width: p.width, height: topH },
+                p
+              ),
             });
             pushPiece({
               x: l,
               y: splitY,
               width: p.width,
               height: bottomH,
-              radii: { tl: 0, tr: 0, bl: RADIUS, br: RADIUS },
+              radii: getRadiiForPart(
+                { x: l, y: splitY, width: p.width, height: bottomH },
+                p
+              ),
             });
             return;
           }
